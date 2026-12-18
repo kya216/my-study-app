@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>나만의 공부 앱</title>
+<style>
+@import url("https://fonts.googleapis.com/css2?family=Gaegu:wght@700&family=Jua&display=swap");
+:root{--bg:#fff;--panel:#fff;--text:#222;--accent:#222;--soft:#f1f1f1;--line:#ddd;--muted:#777}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:"Gaegu","Jua","배달의민족 주아","나눔스퀘어라운드","Arial Rounded MT Bold","Malgun Gothic",sans-serif;transition:.2s}
+body[data-theme="bw-dark"]{--bg:#111;--panel:#1b1b1b;--text:#f5f5f5;--accent:#fff;--soft:#292929;--line:#444;--muted:#aaa}
+body[data-theme="pink-light"]{--bg:#fff;--panel:#fff;--text:#db6b9d;--accent:#e878a8;--soft:#fff0f6;--line:#f4c9da;--muted:#a96a84}
+body[data-theme="pink-dark"]{--bg:#111;--panel:#1b171a;--text:#ff9bc2;--accent:#ff8fba;--soft:#30202a;--line:#593346;--muted:#d18aa9}
+body[data-theme="blue-light"]{--bg:#fff;--panel:#fff;--text:#69a9d8;--accent:#79bce9;--soft:#eef8ff;--line:#c8e5f7;--muted:#6d91a8}
+body[data-theme="blue-dark"]{--bg:#101418;--panel:#192127;--text:#91cefa;--accent:#8bcdf5;--soft:#202f39;--line:#385365;--muted:#9bb9ca}
+header{display:flex;align-items:center;justify-content:space-between;padding:16px 5%;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+h1{font-size:20px;margin:0;letter-spacing:.3px}button,.btn{border:1px solid var(--line);background:var(--panel);color:var(--text);padding:10px 14px;border-radius:12px;cursor:pointer;font-weight:700;letter-spacing:.2px;font-family:inherit}button.primary{background:var(--accent);color:var(--bg);border-color:var(--accent)}button:hover{filter:brightness(.96)}input,textarea,select{font-family:inherit;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;max-width:100%}
+main{max-width:1050px;margin:24px auto;padding:0 18px}.welcome{text-align:center;padding:28px 0 22px}.welcome h2{font-size:clamp(30px,6vw,48px);margin:10px}.welcome p{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}.card h3{margin:0 0 12px}.todo-row,.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.todo-row input[type=text]{flex:1;min-width:150px}.todo-list{padding:0;list-style:none}.todo-list li{display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px solid var(--line)}.todo-list li span{flex:1}.done{text-decoration:line-through;color:var(--muted)}
+.hidden{display:none!important}.section-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0 18px}.section-title h2{margin:0}.muted{color:var(--muted)}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.entry{border:1px solid var(--line);padding:12px;border-radius:12px;margin:9px 0;background:var(--panel)}.entry small{color:var(--muted)}.entry p{white-space:pre-wrap}.entry img{max-width:100%;max-height:260px;border-radius:10px;display:block;margin-top:8px}.folder{cursor:pointer;text-align:left}.folder.active{outline:2px solid var(--accent)}
+#canvas{width:100%;height:380px;border:1px solid var(--line);border-radius:12px;touch-action:none;background:var(--panel);display:block}.note-wrap{margin-top:12px}.timer-display{font-size:clamp(42px,10vw,76px);font-weight:800;text-align:center;margin:24px}.center{text-align:center}.theme-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px}.swatch{height:30px;border-radius:8px;margin-bottom:8px}.stats{font-size:13px;color:var(--muted)}
+footer{text-align:center;color:var(--muted);padding:30px 10px;font-size:12px}
+@media(max-width:600px){header{padding:12px}main{padding:0 12px}.card{padding:14px}}
+</style>
+</head>
+<body data-theme="bw-light">
+<header><h1>📚 나만의 공부앱</h1><div class="row"><button onclick="goHome()">홈</button><button onclick="showHelp()">❔ 도움말</button><button onclick="showSettings()">⚙️ 설정</button></div></header>
+<main>
+<section id="home">
+ <div class="welcome"><h2>Welcome! ✨</h2><p>오늘도 나만의 속도로 차근차근 공부해 보세요.</p><button class="primary" onclick="showStudy()">시작하기</button> <button onclick="showTools()">기타 기능</button></div>
+ <div class="card"><h3>☑️ 오늘의 TODO</h3><div class="todo-row"><input id="todoInput" type="text" placeholder="할 일을 입력해 주세요"><button class="primary" onclick="addTodo()">추가</button></div><ul id="todoList" class="todo-list"></ul></div>
+ <div class="grid"><div class="card"><h3>⏱️ 공부 시작</h3><p class="muted">타이머와 배경음악으로 집중해 보세요</p><button onclick="showStudy()">공부하러 가기</button></div><div class="card"><h3>🧰 기타 기능</h3><p class="muted">영단어장 · 수학 퀴즈 · 메모 · 그림 기록</p><button onclick="showTools()">기능 열기</button></div></div>
+</section>
+<section id="study" class="hidden">
+ <div class="section-title"><h2>⏱️ 공부 시작</h2><button onclick="goHome()">← 홈</button></div>
+ <div class="card"><h3>공부 시간</h3><select id="duration"><option value="1800">30분</option><option value="3600">1시간</option><option value="5400">1시간 30분</option><option value="7200">2시간</option><option value="10800">3시간</option><option value="14400">4시간</option><option value="18000">5시간</option><option value="21600">6시간</option></select>
+ <h3 style="margin-top:18px">배경음악</h3><select id="bgmSelect"><option value="">음악 선택 안 함</option></select> <label class="btn">파일 추가<input id="bgmFile" type="file" accept="audio/*,video/*" multiple hidden></label><p class="stats">내 컴퓨터의 오디오 파일 또는 영상 파일을 선택하실 수 있습니다. 영상은 영상 속 소리를 재생합니다.</p>
+ <div class="timer-display" id="timerDisplay">30:00</div><div class="center toolbar" style="justify-content:center"><button class="primary" id="studyStart" onclick="startStudy()">시작</button><button onclick="pauseStudy()">일시정지</button><button onclick="resetStudy()">초기화</button></div><audio id="audioPlayer" controls class="hidden" style="width:100%"></audio><video id="videoPlayer" controls class="hidden" style="width:100%;max-height:220px"></video>
+ </div>
+</section>
+<section id="tools" class="hidden">
+ <div class="section-title"><h2>🧰 기타 기능</h2><button onclick="goHome()">← 홈</button></div>
+ <div class="grid">
+ <div class="card"><h3>🔤 영단어장</h3><p class="muted">단어와 뜻을 폴더별로 저장해 보세요</p><button onclick="openBook('words')">열기</button></div>
+ <div class="card"><h3>➗ 수학 퀴즈</h3><p class="muted">문제와 정답을 직접 만들어 보세요</p><button onclick="openBook('math')">열기</button></div>
+ <div class="card"><h3>📝 메모장</h3><p class="muted">백지·유선 노트, 타자·그리기</p><button onclick="openNotes()">열기</button></div>
+ <div class="card"><h3>🎨 그림 기록</h3><p class="muted">사진과 글을 월별로 보관해 보세요</p><button onclick="openArt()">열기</button></div>
+ </div>
+</section>
+<section id="book" class="hidden">
+ <div class="section-title"><h2 id="bookTitle">단어장</h2><button onclick="showTools()">← 기타 기능</button></div>
+ <div class="card"><div class="toolbar"><button class="primary" onclick="makeFolder()">+ 폴더 만들기</button><button onclick="showAllEntries()">전체 보기</button></div><div id="folderList" class="toolbar"></div>
+ <div class="row"><input id="entryA" placeholder="영어 단어 / 수학 문제" style="flex:1"><input id="entryB" placeholder="뜻 / 정답" style="flex:1"><button class="primary" onclick="addBookEntry()">추가·저장</button></div><p class="stats" id="bookHint">폴더를 선택하여 저장하실 수 있습니다.</p><div id="bookEntries"></div></div>
+</section>
+<section id="notes" class="hidden">
+ <div class="section-title"><h2>📝 메모장</h2><button onclick="showTools()">← 기타 기능</button></div>
+ <div class="card"><div class="toolbar"><button onclick="setNoteMode('blank')">백지 모드</button><button onclick="setNoteMode('lined')">유선 모드</button><label>선 색 <input type="color" id="penColor" value="#222222"></label><label>굵기 <input type="range" id="penSize" min="1" max="16" value="3"></label><button onclick="clearCanvas()">지우기</button><button class="primary" onclick="saveNote()">메모 저장</button></div><canvas id="canvas" width="1000" height="520"></canvas><div class="row" style="margin-top:12px"><input id="typedNote" placeholder="여기에 메모를 입력해 주세요" style="flex:1"><button onclick="saveTypedNote()">글 저장</button></div><div id="noteEntries"></div></div>
+</section>
+<section id="art" class="hidden">
+ <div class="section-title"><h2>🎨 그림 기록</h2><button onclick="showTools()">← 기타 기능</button></div>
+ <div class="card"><p class="muted">사진은 촬영한 날짜의 연도·월 폴더에 자동으로 정리됩니다.</p><div class="row"><label class="btn">사진 올리기<input id="artFile" type="file" accept="image/*" multiple hidden></label><input id="artText" placeholder="오늘의 그림 메모를 입력해 주세요" style="flex:1"><button class="primary" onclick="saveArtText()">글 저장</button></div><div id="artEntries"></div></div>
+</section>
+<section id="help" class="hidden">
+  <div class="section-title"><h2>❔ 도움말</h2><button onclick="goHome()">← 홈으로</button></div>
+  <div class="card">
+    <h3>📚 공부 앱 사용 안내</h3>
+    <p class="muted">원하시는 기능을 선택하신 뒤 아래 설명을 참고해 주세요.</p>
+    <h3>☑️ 오늘의 TODO</h3>
+    <p>할 일 입력 칸에 해야 할 일을 적고 <b>추가</b> 버튼을 눌러 주세요. 완료한 일은 체크 표시를 하고, 필요 없는 항목은 삭제할 수 있습니다.</p>
+    <h3>⏱️ 공부 타이머와 배경음악</h3>
+    <p>공부 시간을 선택하고 필요하면 배경음악 파일을 추가해 주세요. <b>시작</b>을 누르면 타이머가 작동하며, 일시정지와 초기화도 이용하실 수 있습니다. 음악은 내 컴퓨터에 있는 파일을 선택하시면 됩니다.</p>
+    <h3>🔤 영단어장</h3>
+    <p><b>기타 기능 → 영단어장 → 열기</b> 순서로 들어가 주세요. 폴더를 만든 다음 영어 단어와 뜻을 입력하고 저장하시면 됩니다. 폴더를 선택하거나 전체 보기를 눌러 저장한 내용을 확인하실 수 있습니다.</p>
+    <h3>➗ 수학 퀴즈</h3>
+    <p><b>기타 기능 → 수학 퀴즈 → 열기</b> 순서로 들어가 주세요. 폴더에 문제와 정답을 입력해 저장하시면 나중에 다시 확인하실 수 있습니다.</p>
+    <h3>📝 메모장</h3>
+    <p>백지 모드 또는 유선 모드를 선택해 직접 그리거나 적어 주세요. 선 색과 굵기를 조절할 수 있으며, 타자 메모도 저장하실 수 있습니다. 지우기를 누르면 현재 그림이 지워집니다.</p>
+    <h3>🎨 그림 기록</h3>
+    <p>사진 올리기를 눌러 그림 사진을 추가하거나 메모를 입력해 글을 저장해 주세요. 기록은 촬영하거나 저장한 날짜의 연도와 월별로 정리됩니다.</p>
+    <h3>🎨 테마와 데이터 백업</h3>
+    <p>설정에서 흑백·핑크·블루 테마와 라이트·다크 모드를 선택하실 수 있습니다. 데이터 백업 다운로드를 눌러 기록을 파일로 보관하고, 백업 불러오기로 다시 가져오실 수 있습니다.</p>
+  </div>
+  <div class="card">
+    <h3>💡 꼭 확인해 주세요</h3>
+    <ul>
+      <li>기록은 현재 사용 중인 브라우저의 이 컴퓨터에 저장됩니다.</li>
+      <li>다른 컴퓨터나 브라우저에서는 기록이 자동으로 공유되지 않습니다.</li>
+      <li>브라우저 데이터 삭제 전에는 설정에서 백업 파일을 내려받아 주세요.</li>
+      <li>글씨체는 인터넷 연결이 되어 있을 때 더 정확하게 표시됩니다.</li>
+    </ul>
+  </div>
+</section>
+<section id="settings" class="hidden">
+ <div class="section-title"><h2>⚙️ 설정</h2><button onclick="goHome()">← 홈</button></div><div class="card"><h3>테마 선택</h3><div class="theme-grid">
+ <button onclick="setTheme('bw-light')"><div class="swatch" style="background:linear-gradient(90deg,#fff 50%,#222 50%);border:1px solid #aaa"></div>흑백 라이트</button>
+ <button onclick="setTheme('bw-dark')"><div class="swatch" style="background:linear-gradient(90deg,#111 50%,#fff 50%)"></div>흑백 다크</button>
+ <button onclick="setTheme('pink-light')"><div class="swatch" style="background:linear-gradient(90deg,#fff 50%,#e878a8 50%);border:1px solid #aaa"></div>핑크 라이트</button>
+ <button onclick="setTheme('pink-dark')"><div class="swatch" style="background:linear-gradient(90deg,#111 50%,#ff8fba 50%)"></div>핑크 다크</button>
+ <button onclick="setTheme('blue-light')"><div class="swatch" style="background:linear-gradient(90deg,#fff 50%,#79bce9 50%);border:1px solid #aaa"></div>블루 라이트</button>
+ <button onclick="setTheme('blue-dark')"><div class="swatch" style="background:linear-gradient(90deg,#111 50%,#8bcdf5 50%)"></div>블루 다크</button>
+ </div></div><div class="card"><h3>데이터</h3><p class="stats">이 앱의 기록은 현재 사용 중인 브라우저의 이 컴퓨터에 저장됩니다. 브라우저 데이터 삭제나 컴퓨터 초기화 전에 백업하시는 것을 권장합니다.</p><button onclick="exportData()">데이터 백업 다운로드</button><label class="btn">백업 불러오기<input id="importData" type="file" accept="application/json" hidden></label></div>
+</section>
+</main><footer>개인용 공부앱 · 기록은 이 브라우저에 저장됩니다.</footer>
+<script>
+const $=id=>document.getElementById(id);
+const DB_NAME='myStudyAppDB',STORE='items';let db;
+function openDB(){return new Promise((resolve,reject)=>{let r=indexedDB.open(DB_NAME,1);r.onupgradeneeded=()=>r.result.createObjectStore(STORE,{keyPath:'id',autoIncrement:true});r.onsuccess=()=>{db=r.result;resolve(db)};r.onerror=()=>reject(r.error)})}
+function putItem(item){return new Promise((res,rej)=>{let t=db.transaction(STORE,'readwrite');t.objectStore(STORE).put(item);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})}
+function allItems(){return new Promise((res,rej)=>{let r=db.transaction(STORE).objectStore(STORE).getAll();r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+function delItem(id){return new Promise(res=>{let t=db.transaction(STORE,'readwrite');t.objectStore(STORE).delete(id);t.oncomplete=res})}
+function getData(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}}function setData(k,v){localStorage.setItem(k,JSON.stringify(v))}
+function hideAll(){['home','study','tools','book','notes','art','help','settings'].forEach(x=>$(x).classList.add('hidden'))}
+function show(id){hideAll();$(id).classList.remove('hidden');window.scrollTo(0,0)}
+function goHome(){show('home');renderTodos()}function showStudy(){show('study')}function showTools(){show('tools')}function showSettings(){show('settings')}function showHelp(){show('help')}
+function setTheme(t){document.body.dataset.theme=t;localStorage.setItem('theme',t)}setTheme(localStorage.getItem('theme')||'bw-light');
+let todos=getData('todos',[]);function renderTodos(){$('todoList').innerHTML='';todos.forEach((x,i)=>{let li=document.createElement('li');li.innerHTML=`<input type="checkbox" ${x.done?'checked':''}> <span class="${x.done?'done':''}"></span><button>삭제</button>`;li.querySelector('span').textContent=x.text;li.querySelector('input').onchange=e=>{todos[i].done=e.target.checked;setData('todos',todos);renderTodos()};li.querySelector('button').onclick=()=>{todos.splice(i,1);setData('todos',todos);renderTodos()};$('todoList').append(li)})}
+function addTodo(){let v=$('todoInput').value.trim();if(!v)return;todos.push({text:v,done:false});setData('todos',todos);$('todoInput').value='';renderTodos()}$('todoInput').addEventListener('keydown',e=>{if(e.key==='Enter')addTodo()});
+let bookType='words',folderId=null,folders=getData('folders',[]);async function openBook(type){bookType=type;folderId=null;$('bookTitle').textContent=type==='words'?'🔤 영단어장':'➗ 수학 퀴즈';$('entryA').placeholder=type==='words'?'영어 단어':'문제';$('entryB').placeholder=type==='words'?'뜻':'정답';$('bookHint').textContent=type==='words'?'단어와 뜻을 입력하여 저장해 주세요.':'문제와 정답을 입력하여 저장해 주세요.';show('book');renderFolders();await renderBook()}
+function renderFolders(){let el=$('folderList');el.innerHTML='';folders.filter(f=>f.type===bookType).forEach(f=>{let b=document.createElement('button');b.textContent='📁 '+f.name;b.className=folderId===f.id?'folder active':'folder';b.onclick=()=>{folderId=f.id;renderFolders();renderBook()};el.append(b)})}
+function makeFolder(){let n=prompt('폴더 이름을 입력해 주세요');if(!n?.trim())return;folders.push({id:Date.now(),name:n.trim(),type:bookType});setData('folders',folders);folderId=folders.at(-1).id;renderFolders()}
+async function addBookEntry(){let a=$('entryA').value.trim(),b=$('entryB').value.trim();if(!a||!b){alert('두 칸을 모두 입력해 주세요!');return}await putItem({kind:bookType,a,b,folderId,date:new Date().toISOString()});$('entryA').value='';$('entryB').value='';renderBook()}
+async function renderBook(){let arr=(await allItems()).filter(x=>x.kind===bookType&&(folderId===null||x.folderId===folderId));$('bookEntries').innerHTML='';arr.reverse().forEach(x=>{let d=document.createElement('div');d.className='entry';let a=document.createElement('b');a.textContent=x.a;let p=document.createElement('p');p.textContent=x.b;let small=document.createElement('small');small.textContent=new Date(x.date).toLocaleString('ko-KR');let del=document.createElement('button');del.textContent='삭제';del.onclick=async()=>{await delItem(x.id);renderBook()};d.append(a,p,small,document.createTextNode(' '),del);$('bookEntries').append(d)})}
+function showAllEntries(){folderId=null;renderFolders();renderBook()}
+let canvas=$('canvas'),ctx=canvas.getContext('2d'),drawing=false,last=null,noteMode='blank';
+function drawBackground(){ctx.fillStyle=getComputedStyle(document.body).getPropertyValue('--panel');ctx.fillRect(0,0,canvas.width,canvas.height);if(noteMode==='lined'){ctx.strokeStyle=getComputedStyle(document.body).getPropertyValue('--line');ctx.lineWidth=1;for(let y=48;y<canvas.height;y+=42){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(canvas.width,y);ctx.stroke()}}}function setNoteMode(m){noteMode=m;drawBackground()}
+function pos(e){let r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height}}
+canvas.addEventListener('pointerdown',e=>{drawing=true;last=pos(e);canvas.setPointerCapture(e.pointerId)});canvas.addEventListener('pointermove',e=>{if(!drawing)return;let p=pos(e);ctx.strokeStyle=$('penColor').value;ctx.lineWidth=$('penSize').value;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.stroke();last=p});canvas.addEventListener('pointerup',()=>drawing=false);canvas.addEventListener('pointercancel',()=>drawing=false);
+function clearCanvas(){drawBackground()}async function saveNote(){let data=canvas.toDataURL('image/png');await putItem({kind:'noteImage',data,date:new Date().toISOString()});alert('메모를 저장했습니다!');renderNotes()}
+async function saveTypedNote(){let v=$('typedNote').value.trim();if(!v)return;await putItem({kind:'noteText',text:v,date:new Date().toISOString()});$('typedNote').value='';renderNotes()}
+async function openNotes(){show('notes');drawBackground();renderNotes()}async function renderNotes(){let arr=(await allItems()).filter(x=>x.kind==='noteImage'||x.kind==='noteText').reverse();$('noteEntries').innerHTML='';arr.forEach(x=>{let d=document.createElement('div');d.className='entry';let del=document.createElement('button');del.textContent='삭제';del.onclick=async()=>{await delItem(x.id);renderNotes()};if(x.kind==='noteImage'){let im=document.createElement('img');im.src=x.data;d.append(im)}else{let p=document.createElement('p');p.textContent=x.text;d.append(p)}d.append(del);$('noteEntries').append(d)})}
+async function openArt(){show('art');renderArt()}async function renderArt(){let arr=(await allItems()).filter(x=>x.kind==='art').reverse();$('artEntries').innerHTML='';let groups={};arr.forEach(x=>{let dt=new Date(x.date),key=dt.getFullYear()+'년 '+(dt.getMonth()+1)+'월';(groups[key]??=[]).push(x)});Object.entries(groups).forEach(([k,items])=>{let h=document.createElement('h3');h.textContent='📁 '+k;$('artEntries').append(h);items.forEach(x=>{let d=document.createElement('div');d.className='entry';let date=document.createElement('small');date.textContent=new Date(x.date).toLocaleString('ko-KR');d.append(date);if(x.data){let im=document.createElement('img');im.src=x.data;d.append(im)}if(x.text){let p=document.createElement('p');p.textContent=x.text;d.append(p)}let del=document.createElement('button');del.textContent='삭제';del.onclick=async()=>{await delItem(x.id);renderArt()};d.append(del);$('artEntries').append(d)})})}
+$('artFile').onchange=async e=>{for(let f of e.target.files){let data=await fileToData(f);await putItem({kind:'art',data,text:$('artText').value,date:new Date().toISOString()})}$('artText').value='';e.target.value='';renderArt()};
+async function saveArtText(){let text=$('artText').value.trim();if(!text)return;await putItem({kind:'art',text,date:new Date().toISOString()});$('artText').value='';renderArt()}
+function fileToData(f){return new Promise((res,rej)=>{let r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)})}
+let bgmFiles=[];$('bgmFile').onchange=e=>{for(let f of e.target.files){let url=URL.createObjectURL(f);bgmFiles.push({name:f.name,url,type:f.type});let o=document.createElement('option');o.value=String(bgmFiles.length-1);o.textContent=f.name;$('bgmSelect').append(o)}};
+let remaining=1800,interval=null,startedAt=null,paused=false;function fmt(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}function updateTimer(){$('timerDisplay').textContent=fmt(remaining)}
+$('duration').onchange=()=>{if(!interval){remaining=Number($('duration').value);updateTimer()}};function startStudy(){if(interval)return;if(!paused)remaining=Number($('duration').value);paused=false;let idx=$('bgmSelect').value;if(idx!==''){let f=bgmFiles[Number(idx)];if(f){let a=$('audioPlayer'),v=$('videoPlayer');a.pause();v.pause();if(f.type.startsWith('video/')){a.classList.add('hidden');v.classList.remove('hidden');v.src=f.url;v.play()}else{v.classList.add('hidden');a.classList.remove('hidden');a.src=f.url;a.play()}}}interval=setInterval(()=>{remaining--;updateTimer();if(remaining<=0){pauseStudy();alert('공부 시간이 끝났습니다! 수고하셨습니다 🎉')}},1000)}function pauseStudy(){if(interval){clearInterval(interval);interval=null;paused=true}$('audioPlayer').pause();$('videoPlayer').pause()}function resetStudy(){pauseStudy();paused=false;remaining=Number($('duration').value);updateTimer()}updateTimer();
+async function exportData(){let items=await allItems();let blob=new Blob([JSON.stringify({items,todos,folders,theme:document.body.dataset.theme})],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='공부앱_백업.json';a.click();URL.revokeObjectURL(a.href)}
+$('importData').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let d=JSON.parse(await f.text());if(!Array.isArray(d.items))throw Error();for(let x of d.items){delete x.id;await putItem(x)}todos=d.todos||[];folders=d.folders||[];setData('todos',todos);setData('folders',folders);if(d.theme)setTheme(d.theme);alert('백업을 불러왔습니다!');goHome()}catch{alert('백업 파일을 읽을 수 없습니다.')}e.target.value=''};
+openDB().then(()=>{renderTodos()}).catch(()=>alert('이 브라우저에서는 저장 기능을 사용할 수 없습니다. Chrome에서 열어 주세요.'));
+</script>
+</body>
+</html>
